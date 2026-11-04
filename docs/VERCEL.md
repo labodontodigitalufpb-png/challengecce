@@ -1,8 +1,8 @@
 # Publicação na Vercel
 
-Configuração pronta em `vercel.json`: Vite, `npm ci`, `npm run build` e saída `dist`. Os hooks de build geram o índice de imagens locais. `.vercelignore` exclui fotos clínicas, concessões privadas de professor, arquivos de ambiente e artefatos locais também dos envios pela CLI.
+Configuração pronta em `vercel.json`: Vite, `npm ci`, `npm run build` e saída `dist`. Os hooks de build geram o índice de imagens locais. `.vercelignore` exclui concessões privadas de professor, arquivos de ambiente e artefatos locais dos envios pela CLI. Por solicitação posterior do responsável, as fotografias clínicas locais são incluídas no site da Vercel, mantendo-se fora do GitHub.
 
-A versão pública distribui somente o código e as logos. Sem imagens e sem Supabase configurado, o atlas exibe espaços reservados, o desafio informa banco insuficiente e as contas permanecem desativadas. Não adicionar as fotografias privadas à publicação estática.
+O repositório GitHub contém somente código e logos. A publicação Vercel via CLI inclui as 23 fotografias locais autorizadas; elas ficam acessíveis pelo site. Sem Supabase configurado, as contas permanecem desativadas, mas o atlas e o desafio com fotografias funcionam no modo visitante.
 
 ## Pelo GitHub
 
@@ -18,6 +18,10 @@ npx vercel login
 npx vercel --prod
 ```
 
-O `.vercelignore` impede o envio das fotos presentes na máquina local. Por defesa adicional, a publicação pode partir de uma cópia limpa de `git archive HEAD`, que não contém fotografias nem arquivos privados.
+O `.vercelignore` permite enviar as fotografias do site e continua protegendo os arquivos de ambiente e a concessão docente privada. Uma publicação a partir do GitHub ou de `git archive HEAD` não contém as fotos: nesse caso, o atlas terá espaços reservados e o desafio ficará indisponível até a inclusão do acervo autorizado. Para manter as fotos sem colocá-las no GitHub, publicar pela CLI a partir da máquina que possui `public/clinical-images/`.
 
 Para habilitar contas futuramente: aplicar a migração após aprovação, configurar as duas variáveis públicas do `.env.example` na Vercel, adicionar o domínio HTTPS de produção aos redirects do Supabase Auth e validar confirmação/recuperação por e-mail. Nunca adicionar uma chave `service_role` ao frontend.
+
+## Publicação verificada
+
+Frontend publicado em **https://challengecce.vercel.app** em 04/11/2026, no plano Hobby. Build remoto identificou 23 fotografias. Código e logos permanecem no GitHub; as fotografias foram incluídas somente no envio à Vercel. Login e gestão remota continuam pendentes de ativação do Supabase.

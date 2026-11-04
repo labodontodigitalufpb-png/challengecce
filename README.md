@@ -60,8 +60,12 @@ Consulte `docs/CONTAS-E-PROFESSOR.md` para a implementação, a alteração comp
 
 ## Fotografias fora do GitHub
 
-Por orientação do responsável, este repositório público distribui o código e as logos, **sem as fotografias clínicas**. Os arquivos clínicos existentes permanecem apenas na máquina de desenvolvimento. Não mova fotos clínicas para o Git.
+Por orientação do responsável, este repositório público distribui o código e as logos, **sem as fotografias clínicas**. Os arquivos clínicos existentes ficam fora do GitHub. Por solicitação posterior do responsável, a publicação do site na Vercel inclui as 23 fotografias via CLI. Não mova fotos clínicas para o Git.
 
 Uma cópia nova inicia com espaços reservados no atlas e bloqueia partidas locais sem dez fotografias disponíveis. Os comandos `dev`, `test` e `build` geram automaticamente um índice ignorado pelo Git com os arquivos encontrados em `public/clinical-images/`. Para restaurar o acervo local autorizado, copie os arquivos privados para essa pasta preservando os nomes usados em `src/features/atlas/images.ts` e reinicie o servidor ou compile novamente. A configuração Supabase continua opcional e sua migração remota permanece pendente de aprovação específica.
 
 As classificações e inventários de arquivos estão no código/documentação; eles não equivalem aos arquivos fotográficos. Os testes unitários usam esses metadados, sem precisar distribuir imagens reais.
+
+## Site com fotografias na Vercel
+
+O responsável autorizou incluir o acervo clínico na versão do site, preservando sua exclusão do GitHub. Para atualizações com imagens, consulte `docs/VERCEL.md` e publique pela CLI a partir do ambiente com o acervo local. Deploys feitos apenas a partir do GitHub não contêm as fotos.

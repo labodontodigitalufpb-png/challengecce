@@ -10,7 +10,7 @@ coverage/
 supabase/.temp/
 supabase/.branches/
 
-# Fotografias clínicas mantidas exclusivamente no ambiente local.
+# Fotografias clínicas fora do GitHub; publicação no site somente por envio autorizado.
 public/clinical-images/
 src/features/atlas/local-assets.generated.ts
 

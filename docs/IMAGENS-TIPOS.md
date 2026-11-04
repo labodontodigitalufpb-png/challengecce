@@ -33,7 +33,7 @@ Os arquivos foram extraídos sem alteração de pixels, cor, resolução ou enqu
 
 A1 recebeu posteriormente a fotografia IMG_8853.JPG, classificada pelo usuário como convencional não ulcerado (ATLAS-A1-01). O atlas totaliza 23 fotografias, abrangendo as nove categorias. Os números representam arquivos, não pacientes ou casos distintos. Diagnóstico histopatológico, vínculo entre imagens do mesmo paciente e identificação de casos não foram inventados.
 
-As fotografias estão nos arquivos estáticos do aplicativo local e não possuem proteção de armazenamento de produção nesta etapa. Nenhum site foi publicado. A proteção com Auth/Storage está prevista para etapa 3; não há autorização para implantação pública.
+As fotografias estão nos arquivos estáticos do aplicativo local e não possuem proteção de armazenamento de produção nesta etapa. Posteriormente, o responsável solicitou publicação do site incluindo as imagens: https://challengecce.vercel.app. As fotografias continuam fora do GitHub. A proteção com Auth/Storage está prevista para etapa 3; não há autorização para implantação pública.
 
 Atualização posterior autorizada pelo usuário: as 23 fotografias passaram a compor o desafio local; o usuário confirmou que cada fotografia corresponde a um caso distinto. A mecânica está documentada em DESAFIO.md.
 

@@ -4,7 +4,6 @@ dist
 .env
 .env.*
 !.env.example
-public/clinical-images
 src/features/atlas/local-assets.generated.ts
 supabase/local
 supabase/.temp
@@ -12,3 +11,7 @@ supabase/.branches
 *.tsbuildinfo
 .DS_Store
 coverage
+
+# Autorizadas para o site Vercel; continuam excluídas do GitHub.
+!public/clinical-images/
+!public/clinical-images/**

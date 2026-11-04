@@ -8,5 +8,7 @@
   "sha256": "9f8ef40ec9ed214d85704752f13b436ed8d839b70032b2eaed7e39897c52c0a5",
   "url_local": "/clinical-images/atlas-a1-01.jpg",
   "tamanho_bytes": 96657,
-  "publicado": false
+  "publicado": true,
+  "site_publicacao": "https://challengecce.vercel.app",
+  "incluido_github": false
 }
