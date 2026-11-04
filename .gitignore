@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.tsbuildinfo
+.DS_Store
+coverage/
+supabase/.temp/
+supabase/.branches/
+
+# Fotografias clínicas mantidas exclusivamente no ambiente local.
+public/clinical-images/
+src/features/atlas/local-assets.generated.ts
+
+# Concessões docentes privadas; nunca publicar e-mails reais.
+supabase/local/
