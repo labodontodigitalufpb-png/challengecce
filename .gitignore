@@ -16,3 +16,5 @@ src/features/atlas/local-assets.generated.ts
 
 # Concessões docentes privadas; nunca publicar e-mails reais.
 supabase/local/
+
+.vercel/

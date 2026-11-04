@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+.env
+.env.*
+!.env.example
+public/clinical-images
+src/features/atlas/local-assets.generated.ts
+supabase/local
+supabase/.temp
+supabase/.branches
+*.tsbuildinfo
+.DS_Store
+coverage
