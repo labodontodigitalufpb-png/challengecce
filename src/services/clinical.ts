@@ -1,11 +1,13 @@
+import type { ParticipantRegion, ParticipantSex, ProfessionalCategory, ProfessionalExperience } from '../../supabase/functions/_shared/participant-profile';
 import { requireSupabase } from './supabase';
 import type { CategoryId } from '../types';
+import { atlasImages } from '../features/atlas/images';
 import type { AtlasImage } from '../features/atlas/images';
 import type { GameQuestion } from '../features/game/engine';
-export interface ClinicalCase { id:string;code:string;category_id:CategoryId;description:string;justification:string;histopathology:string;histopath_confirmed:boolean;source:string;credit:string;educational_authorized:boolean;image_path:string;distractors:CategoryId[];published:boolean;archived:boolean;answer_version:number;created_at:string }
+export interface ClinicalCase { id:string;training_only?:boolean;code:string;category_id:CategoryId;description:string;justification:string;histopathology:string;histopath_confirmed:boolean;source:string;credit:string;educational_authorized:boolean;image_path:string;distractors:CategoryId[];published:boolean;archived:boolean;answer_version:number;created_at:string }
 export async function signedImage(path:string){const {data,error}=await requireSupabase().storage.from('occ-clinical').createSignedUrl(path,3600);if(error)throw error;return data.signedUrl;}
 export async function listCases(){const {data,error}=await requireSupabase().from('occ_cases').select('*').order('created_at',{ascending:false});if(error)throw error;return data as ClinicalCase[];}
-export async function caseToImage(c:ClinicalCase):Promise<AtlasImage>{return {id:c.id,categoryId:c.category_id,src:await signedImage(c.image_path),source:c.source,credit:c.credit,educationalUseAuthorized:c.educational_authorized};}
+export async function caseToImage(c:ClinicalCase):Promise<AtlasImage>{const local=c.training_only?atlasImages.find(image=>image.id===c.code&&image.src===c.image_path):undefined;if(c.training_only&&!local)throw new Error('Fotografia de treino indisponível.');return {id:c.id,categoryId:c.category_id,src:local?.src??await signedImage(c.image_path),source:c.source,credit:c.credit,educationalUseAuthorized:c.educational_authorized};}
 export async function startCloudGame(){
  const client=requireSupabase();const {data,error}=await client.rpc('occ_start_game');if(error)throw error;
  const payload=data as {session_id:string;questions:{id:string;case:ClinicalCase;options:CategoryId[]}[]};
@@ -19,9 +21,9 @@ export async function answerCloud(question:GameQuestion,selected:CategoryId,elap
 export async function listPerformance(){
  const client=requireSupabase();const [sessions,questions,answers,profiles]=await Promise.all([
   client.from('occ_game_sessions').select('*').order('started_at',{ascending:false}).limit(500),
-  client.from('occ_game_questions').select('*').limit(5000),client.from('occ_game_answers').select('*').limit(5000),client.from('occ_profiles').select('id,display_name'),
+  client.from('occ_game_questions').select('*').limit(5000),client.from('occ_game_answers').select('*').limit(5000),client.from('occ_profiles').select('id,display_name,sex,region,professional_categories,professional_experience'),
  ]);for(const r of [sessions,questions,answers,profiles])if(r.error)throw r.error;
- return {sessions:sessions.data as {id:string;user_id:string;started_at:string;finished_at:string|null}[],questions:questions.data as {id:string;session_id:string;snapshot:ClinicalCase}[],answers:answers.data as {question_id:string;selected:CategoryId;correct:boolean;elapsed_ms:number}[],profiles:profiles.data as {id:string;display_name:string}[]};
+ return {sessions:sessions.data as {id:string;user_id:string;started_at:string;finished_at:string|null}[],questions:questions.data as {id:string;session_id:string;snapshot:ClinicalCase}[],answers:answers.data as {question_id:string;selected:CategoryId;correct:boolean;elapsed_ms:number}[],profiles:profiles.data as {id:string;display_name:string;sex:ParticipantSex|null;region:ParticipantRegion|null;professional_categories:ProfessionalCategory[];professional_experience:ProfessionalExperience|null}[]};
 }
 export async function uploadCase(file:File,input:Omit<ClinicalCase,'id'|'created_at'|'answer_version'|'image_path'>,userId:string){
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024||file.size===0)throw new Error('Use JPG, PNG ou WebP de até 25 MB.');

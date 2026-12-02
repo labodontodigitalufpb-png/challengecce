@@ -8,12 +8,12 @@ import { Results } from '../src/features/game/Results';
 import { createQuestions, recordAnswer, summarize } from '../src/features/game/engine';
 
 describe('Desafio com fotografias clínicas',()=>{
- it('sorteia dez casos únicos e equilibra as nove categorias disponíveis',()=>{
+ it('sorteia vinte casos únicos e equilibra as nove categorias disponíveis',()=>{
   for(let run=0;run<100;run++){
    const questions=createQuestions();
-   expect(questions).toHaveLength(10);
-   expect(new Set(questions.map(q=>q.caseId)).size).toBe(10);
-   expect(new Set(questions.map(q=>q.image.src)).size).toBe(10);
+   expect(questions).toHaveLength(20);
+   expect(new Set(questions.map(q=>q.caseId)).size).toBe(20);
+   expect(new Set(questions.map(q=>q.image.src)).size).toBe(20);
    expect(new Set(questions.map(q=>q.image.categoryId)).size).toBe(9);
    for(const q of questions){expect(q.options).toHaveLength(4);expect(new Set(q.options).size).toBe(4);expect(q.options.filter(id=>id===q.image.categoryId)).toHaveLength(1);}
   }
@@ -35,11 +35,11 @@ describe('Desafio com fotografias clínicas',()=>{
   expect(()=>recordAnswer(q,invalid,0)).toThrow('Alternativa inválida');
   expect(summarize([]).percentage).toBe(0);
  });
- it('exibe fotografias sem gabarito visível antes da confirmação e conclui dez questões',async()=>{
+ it('exibe fotografias sem gabarito visível antes da confirmação e conclui vinte questões',async()=>{
   const user=userEvent.setup(),onComplete=vi.fn();render(<Challenge onComplete={onComplete}/>);
   const photos=new Set<string>();
-  for(let i=0;i<10;i++){
-   expect(screen.getByText(`Questão ${i+1} de 10`)).toBeVisible();
+  for(let i=0;i<20;i++){
+   expect(screen.getByText(`Questão ${i+1} de 20`)).toBeVisible();
    const photo=screen.getByRole('img');expect(photo).toHaveAttribute('alt','Fotografia clínica da questão');
    photos.add(photo.getAttribute('src')!);
    expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -52,10 +52,10 @@ describe('Desafio com fotografias clínicas',()=>{
    expect(screen.getByRole('status')).toHaveTextContent('Você acertou! +100 pontos');
    expect(document.querySelector('figcaption')).toHaveTextContent(`${image.categoryId} — ${correctName}`);
    expect(screen.getByRole('button',{name:new RegExp(correctName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))})).toBeDisabled();
-   await user.click(screen.getByRole('button',{name:i===9?'Ver resultado':'Próxima questão'}));
+   await user.click(screen.getByRole('button',{name:i===19?'Ver resultado':'Próxima questão'}));
   }
-  expect(photos.size).toBe(10);expect(onComplete).toHaveBeenCalledTimes(1);
-  const result=onComplete.mock.calls[0][0];expect(summarize(result.answers).score).toBe(1000);
+  expect(photos.size).toBe(20);expect(onComplete).toHaveBeenCalledTimes(1);
+  const result=onComplete.mock.calls[0][0];expect(summarize(result.answers).score).toBe(2000);
  });
  it('mantém a legenda oculta na ampliação antes de confirmar e a revela depois',async()=>{
   const user=userEvent.setup();render(<Challenge onComplete={()=>{}}/>);

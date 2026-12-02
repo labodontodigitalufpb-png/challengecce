@@ -1,0 +1,27 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+const mocks=vi.hoisted(()=>({start:vi.fn(),answer:vi.fn()}));
+vi.mock('../src/services/supabase',()=>({supabase:{}}));
+vi.mock('../src/features/auth/AuthProvider',()=>({useAuth:()=>({user:{id:'participant'}})}));
+vi.mock('../src/features/atlas/CatalogProvider',()=>({useCatalog:()=>({images:[],demo:true,loading:false})}));
+vi.mock('../src/services/clinical',()=>({startCloudGame:mocks.start,answerCloud:mocks.answer}));
+import { Challenge } from '../src/features/game/Challenge';
+import { createQuestions } from '../src/features/game/engine';
+beforeEach(()=>vi.clearAllMocks());
+it('participante conectado grava respostas mesmo quando o catálogo é demonstrativo e permite repetir após falha',async()=>{
+ const user=userEvent.setup();const questions=createQuestions().map((q,i)=>({...q,remoteId:`question-${i}`}));
+ mocks.start.mockResolvedValue(questions);
+ mocks.answer.mockRejectedValueOnce(new Error('Falha ao salvar')).mockImplementation(async(q,selected,elapsedMs)=>({question:q,selected,elapsedMs,correct:selected===q.image.categoryId}));
+ render(<Challenge onComplete={vi.fn()}/>);
+ expect(await screen.findByText(/Partida vinculada à sua conta/)).toBeVisible();
+ await user.click(document.querySelector<HTMLButtonElement>('.answers button')!);
+ await user.click(screen.getByRole('button',{name:/Confirmar resposta/}));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Falha ao salvar');
+ expect(screen.queryByRole('button',{name:'Próxima questão'})).not.toBeInTheDocument();
+ await user.click(screen.getByRole('button',{name:/Confirmar resposta/}));
+ expect(await screen.findByRole('button',{name:'Próxima questão'})).toBeVisible();
+ expect(mocks.start).toHaveBeenCalledTimes(1);
+ expect(mocks.answer).toHaveBeenCalledTimes(2);
+ expect(mocks.answer.mock.calls[1][0].remoteId).toBe('question-0');
+});

@@ -16,7 +16,7 @@ export function shuffled<T>(values: readonly T[], random:()=>number = Math.rando
 // Usuário confirmou que cada fotografia atual corresponde a um caso distinto.
 // caseId precisa ser mantido separado da imagem ao adicionar fotografias do mesmo caso no futuro.
 export const caseIds: Record<string,string> = Object.fromEntries(atlasImages.map(image=>[image.id,`CASE-${image.id}`]));
-export function createQuestions(images: readonly AtlasImage[] = atlasImages, count=10, random:()=>number = Math.random, links:Record<string,string> = caseIds): GameQuestion[] {
+export function createQuestions(images: readonly AtlasImage[] = atlasImages, count=20, random:()=>number = Math.random, links:Record<string,string> = caseIds): GameQuestion[] {
  const seenCases=new Set<string>(), seenSources=new Set<string>();
  const eligible=shuffled(images.filter(image=>image.educationalUseAuthorized && links[image.id]),random).filter(image=>{
   if(seenCases.has(links[image.id])||seenSources.has(image.src)) return false;

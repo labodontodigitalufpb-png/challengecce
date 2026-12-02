@@ -1,12 +1,20 @@
 # Oral Cancer Challenge
 
-**Recognize the Pattern** — aplicativo educacional em português brasileiro para estudar nove apresentações morfológicas do carcinoma espinocelular oral.
+**Recognize the Pattern** — aplicativo educacional em português brasileiro, espanhol e inglês para estudar nove apresentações morfológicas do carcinoma espinocelular oral.
+
+Atualização em 06/11/2026: migração Supabase aplicada com autorização para o Auth compartilhado e conexão publicada na Vercel; formulário de cadastro habilitado e 23 fotografias verificadas. A confirmação por e-mail e a lista de redirects ainda exigem validação no painel. Consulte `docs/CONTAS-E-PROFESSOR.md` e `docs/VERCEL.md` para o estado atual; as descrições de contas pendentes abaixo são históricas.
+
+Os controles de idioma no cabeçalho permitem usar português, espanhol e inglês e mantêm a escolha neste navegador. A opção English traduz as telas, o atlas, o desafio, os resultados, as contas e a área do professor. Em “Aprender os padrões”, a galeria completa percorre as 23 fotografias por botões, setas do teclado ou gesto horizontal; as galerias por categoria continuam disponíveis.
+
+Cadastro simplificado ativo: participantes entram após criar a conta, sem confirmação por e-mail. Professores existentes podem definir a senha por link individual emitido pelo responsável. Acesso docente permanece restrito e validado no servidor.
 
 ## Estado atual: desafio com fotografias e integração de contas preparada
 
 Início, atlas das nove categorias com 23 fotografias autorizadas, busca, filtros, galeria e zoom; desafio de dez questões com sorteio equilibrado, confirmação, feedback, pontuação, temporização, resultados e revisão de erros. O usuário confirmou que cada fotografia corresponde a um caso distinto. Cada gabarito segue a classificação fornecida pelo usuário.
 
 Sem Supabase configurado, o treino visitante e o último resultado permanecem apenas na memória da aba. A integração de contas, recuperação de senha, professor e histórico foi implementada, mas a migração remota aguarda aprovação específica por compartilhar um gatilho de Auth com outro aplicativo. Não há pesquisa em andamento. Os distratores propostos estão documentados em `docs/DESAFIO.md` para revisão científica. As fotografias não foram extraídas do artigo nem geradas artificialmente.
+
+O cadastro solicita formação profissional com múltiplas marcações e experiência após a graduação. Na área do professor, a aba Desempenho mostra esses dados e permite filtrar participantes e partidas pelos dois campos.
 
 ## Executar no VS Code
 
@@ -38,7 +46,7 @@ A compilação estática é gerada em `dist/`. Nada é publicado automaticamente
 - `docs`: escopo e decisões científicas.
 - `supabase/migrations`: reservado para etapa 3, sem migrações nesta etapa.
 
-As pastas `src/pages`, `src/features/game`, `src/features/admin`, `src/features/dashboard`, `src/services` e `src/utils` estão reservadas para extração de módulos nas próximas etapas. Nesta versão pequena as telas ficam no componente principal. O documento usa `lang="pt-BR"`; tradução e catálogos internacionais serão incorporados futuramente, sem tradução automática de categorias científicas.
+As pastas `src/pages`, `src/features/game`, `src/features/admin`, `src/features/dashboard`, `src/services` e `src/utils` estão reservadas para extração de módulos nas próximas etapas. Nesta versão pequena as telas ficam no componente principal. O documento atualiza o atributo `lang` conforme o idioma selecionado (`pt-BR`, `es` ou `en`). Os catálogos em `src/i18n` traduzem o conteúdo fixo e as categorias científicas; textos livres cadastrados pelos professores mantêm o conteúdo original.
 
 ## Referência e limites científicos
 
@@ -69,3 +77,13 @@ As classificações e inventários de arquivos estão no código/documentação;
 ## Site com fotografias na Vercel
 
 O responsável autorizou incluir o acervo clínico na versão do site, preservando sua exclusão do GitHub. Para atualizações com imagens, consulte `docs/VERCEL.md` e publique pela CLI a partir do ambiente com o acervo local. Deploys feitos apenas a partir do GitHub não contêm as fotos.
+
+## Acervo local atualizado em 02/12/2026
+
+Incluídas nove fotografias não convencionais nodulares (B3), conforme classificação do usuário. Também incluídas três fotografias não convencionais verrucosas (B5), conforme classificação do usuário. Incluídas ainda oito fotografias não convencionais de massa tumoral (B7), conforme classificação do usuário. Incluídas também 16 fotografias únicas do tipo fissura (B2), dentre 17 arquivos enviados; a duplicata binária ID_13061410 (1).jpg foi registrada no inventário sem repetir a imagem no atlas. Incluídas ainda seis fotografias não convencionais fold like (B6), conforme classificação do usuário. Incluídas também sete fotografias únicas papiliformes (B1), dentre oito arquivos enviados; a duplicata binária ID_11638340 (1).png foi registrada no inventário sem repetir a imagem no atlas. Incluídas ainda oito fotografias não convencionais exofíticas/vegetantes (B4), conforme classificação do usuário. Incluídas também 23 fotografias únicas convencionais ulceradas (A2), dentre 24 arquivos enviados; a duplicata binária ID_31114.05-6 (1).png foi registrada no inventário sem repetir a imagem no atlas. Incluídas ainda dez fotografias convencionais não ulceradas (A1), conforme classificação do usuário. O atlas local contém 113 fotografias: 11 A1, 30 A2, dez B1, 19 B2, 11 B3, dez B4, cinco B5, sete B6 e dez B7. Originais preservados e excluídos do Git; integridade e origem registradas no inventário. Esta inclusão local ainda não foi publicada na Vercel nem inserida no banco remoto de treino.
+
+Treino atualizado em 02/12/2026: novas partidas usam 20 questões, com quatro alternativas por questão e até 2.000 pontos. A migração occ_twenty_questions preserva a conclusão de partidas antigas pelo número de questões da própria sessão.
+
+Migração occ_twenty_questions aplicada e verificada no banco conectado em 02/12/2026. Textos do frontend atualizados localmente, ainda sem republicação. Validação: 56 testes e TypeScript aprovados.
+
+Publicação concluída em 02/12/2026: versão atual disponível em https://challengecce.vercel.app, com 113 fotografias, partidas de 20 questões e os novos campos do cadastro. Acervo ampliado habilitado no banco para participantes conectados; fotografias preservadas fora do GitHub. Registros anteriores de pendência de publicação acima são históricos.

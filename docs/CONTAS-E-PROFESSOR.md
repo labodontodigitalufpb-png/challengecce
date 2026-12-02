@@ -1,5 +1,58 @@
 # Contas, recuperação e acesso de professor
 
+## Ampliação das formações em 26/11/2026
+
+O cadastro e os filtros do professor oferecem nove opções. “Aluno de graduação” passou a “Aluno de graduação em odontologia”, preservando seu código existente. Acrescentados aluno de graduação em medicina, técnico em saúde bucal, médico, cirurgião de cabeça e pescoço e otorrinolaringologista. Todas permitem seleção múltipla e possuem tradução em inglês e espanhol.
+
+Migração `20261126131951_occ_expand_professional_categories.sql` aplicada e função Edge `occ-account` versão 3 ativa. A validação aceita as nove opções e mais de quatro marcações simultâneas. Sem mudança nas permissões. Validação: 55 testes e build aprovados; inserção transacional das nove opções aceita no banco remoto e revertida integralmente.
+
+## Formação, experiência e limpeza em 26/11/2026
+
+Cadastro exige uma ou mais formações (graduação, dentista sem especialização, especialista em diagnóstico oral e especialista em áreas não afins) e uma faixa de experiência após a graduação. A última faixa é “21 anos ou mais”, incluindo exatamente 21 anos. Os valores são códigos estáveis; rótulos disponíveis em português, espanhol e inglês. A formação declarada nunca concede acesso de professor.
+
+A migração `20261126130845_occ_participant_background.sql` acrescentou `professional_categories` e `professional_experience` ao perfil OCC, com restrições de valores e as políticas de privacidade existentes. Somente a função de criação de perfis OCC foi atualizada; o gatilho do outro aplicativo permanece intacto. A função Edge `occ-account` versão 2 exige e valida os campos antes de criar a conta.
+
+Na aba Desempenho da área do professor, o cadastro dos participantes mostra formação e experiência mesmo sem partidas. O filtro de formação aceita várias marcações (qualquer uma das marcadas); a experiência aceita uma faixa. Os filtros também restringem as estatísticas e partidas exibidas.
+
+Limpeza autorizada explicitamente: 63 contas antigas de participantes excluídas, com revogação de sessões/refresh tokens. Não havia partidas associadas. Preservados uma conta de professor, 23 casos clínicos e três perfis do outro aplicativo. A operação pontual `scripts/reset-participants-20261126.sql` possui corte temporal e verificações de vínculos/contagens, não deve ser executada novamente.
+
+Verificação: 53 testes aprovados, incluindo RLS, campos inválidos, seleção múltipla, filtros e limpeza com dados simulados. Build aprovado. Cadastro técnico remoto comprovou login imediato, persistência de várias formações e experiência, ausência de privilégio docente e isolamento do perfil. A conta técnica foi desconectada e excluída; a contagem final de participantes ficou em zero. Advisors sem novos avisos em relação ao estado anterior. Chrome isolado em 390 px confirmou quatro checkboxes, cinco faixas e ausência de rolagem horizontal em português e inglês.
+
+
+## Registro dos treinos em 26/11/2026
+
+A migração `occ_record_training` habilitou os 23 casos existentes como acervo educacional (`training_only`), sem marcar publicação ou confirmação histopatológica. Participantes conectados passam a iniciar todas as partidas no servidor. Quando há menos de dez casos aprovados ativos, o sorteio usa dez casos distintos do acervo de treino. O gabarito e os distratores ficam no banco, e as respostas são validadas pela RPC existente, sem aceitar pontos do navegador.
+
+O histórico mantém a mesma proteção: participante consulta apenas seus dados; professor autorizado consulta o conjunto e filtra por participante. Visitantes continuam com treino local. Resultados locais anteriores não podem ser recuperados.
+
+Validação: 43 testes aprovados e build aprovado. A verificação remota transacional iniciou uma partida com identidade de participante, registrou dez respostas corretas, confirmou a conclusão e negou leitura a outra identidade. A transação foi revertida, sem deixar partidas técnicas. Advisors sem novos avisos em relação ao estado anterior.
+
+
+## Cadastro simplificado ativado com autorização em 06/11/2026
+
+Após autorização explícita do responsável, a migração `occ_simple_accounts` foi aplicada ao projeto compartilhado e a função Edge `occ-account` foi publicada (versão 1, ACTIVE). O frontend foi publicado na Vercel como `dpl_8o7VAuVYqsDEwRy9QhT8QtLUQLae`, READY no domínio principal.
+
+- Participantes criam uma conta com nome, e-mail e senha e entram imediatamente, sem e-mail de confirmação. O endpoint cria somente contas novas com o marcador OCC; contas existentes não têm a senha alterada por uma nova tentativa de cadastro.
+- E-mails reservados a professores são recusados no cadastro público. A concessão docente continua administrativa e validada no servidor.
+- A definição de senha sem e-mail exige um link individual emitido administrativamente: token aleatório de 256 bits, armazenado no banco somente como hash SHA-256, com validade e consumo atômico de uso único. A conta-alvo vem do registro privado, não dos dados recebidos do navegador. Falha após o consumo exige outro link.
+- O token fica no fragmento da URL e é removido do endereço ao abrir a tela. Chaves administrativas ficam somente no ambiente da função Edge. O endpoint valida a entrada e limita tentativas por origem de rede/destinatário e um total diário de cadastros.
+- Duas tabelas privadas com RLS e três RPCs `SECURITY INVOKER` são acessíveis somente pelo papel de servidor. Os avisos informativos do advisor sobre RLS sem políticas são intencionais: não há acesso para `anon`/`authenticated`. O aviso preexistente de proteção contra senhas vazadas desativada permanece.
+- A configuração global de confirmação, o Site URL e os redirects dos outros aplicativos não foram modificados. A nova senha de uma conta existente também vale nos aplicativos que compartilham a mesma conta Auth, conforme informado e autorizado pelo responsável.
+
+Verificação: 40 testes locais aprovados e build aprovado. Teste remoto com conta técnica temporária comprovou cadastro já confirmado, criação de perfil OCC, login imediato e ausência de permissão de professor; um link técnico permitiu trocar a senha, rejeitou reutilização e a nova senha autenticou. A conta técnica foi excluída após logout. O formulário publicado abriu “Criar nova senha” em Chrome isolado de 390 px, com dois campos de senha, remoção do token da URL e sem rolagem horizontal. O link real do professor foi emitido com validade de duas horas e permanece sem uso até ser aberto e enviado pelo titular. Nenhuma senha do titular foi escolhida, consultada ou alterada pelo agente.
+
+A primeira ativação havia sido rejeitada pela revisão automática por exigir autorização específica no banco compartilhado. A aprovação explícita subsequente permitiu aplicar a mesma migração. As seções abaixo registram o histórico anterior.
+
+## Atualização em 06/11/2026
+
+O responsável autorizou explicitamente a alteração no Supabase compartilhado. A migração `oral_challenge_accounts` foi aplicada ao projeto `bdgrkiffzhrfzmfflgmd`. O gatilho anterior e sua função foram copiados para `supabase/local/auth-backup-20261106.json` (ignorado pelo Git) antes da aplicação.
+
+Verificação remota: as seis tabelas OCC têm RLS habilitada, o bucket é privado e as quantidades de perfis/pacientes/profissionais anteriores permaneceram iguais. Um teste transacional de inserção em `auth.users` comprovou a criação do perfil OCC sem prontuário e a manutenção do cadastro do outro aplicativo; a transação foi revertida integralmente. O participante não recebeu acesso de professor. Nenhum e-mail foi enviado no teste.
+
+Cadastro por e-mail está habilitado e exige confirmação. `.env.local` e as duas variáveis de produção da Vercel foram configurados apenas com URL e chave pública. Os 21 testes passaram e a compilação foi aprovada. Após autorização explícita para configurar e publicar na Vercel, o deploy `dpl_6iAsPzmGn3gTeyAUeCADqcqjJWfb` ficou READY no domínio de produção. Verificação em navegador isolado de 390 px: quatro campos de cadastro, botão habilitado, ausência do aviso de configuração pendente e ausência de rolagem horizontal. As 23 fotografias responderam como imagens válidas.
+
+Ainda pendente: conferir no painel Supabase Auth → URL Configuration se `https://challengecce.vercel.app/` consta em Redirect URLs, adicionando-a sem remover URLs existentes e sem substituir o Site URL do outro aplicativo. A ferramenta Supabase disponível não expõe edição/leitura dessa configuração nem de SMTP. A entrega real e o retorno do e-mail de confirmação não foram testados; não foi criada uma conta real. As seções abaixo registram a entrega anterior e sua autorização então pendente.
+
 ## Estado da entrega
 
 Implementação local pronta; ativação no Supabase remoto **pendente de aprovação explícita**. O projeto indicado pelo usuário foi reativado no plano gratuito. A tentativa de aplicar a migração foi rejeitada pela revisão automática porque o projeto também contém tabelas e gatilhos de outro aplicativo. Nenhuma migração OCC foi aplicada. Não foram enviados convites nem mensagens por e-mail, criadas senhas ou contas reais, nem publicados sites.
@@ -69,3 +122,11 @@ on conflict (email) do nothing;
 ```
 
 Na máquina original, a concessão solicitada pelo titular está guardada em `supabase/local/teacher-email.sql`, pasta ignorada pelo Git. Esse arquivo não foi aplicado ao projeto remoto e não deve ser publicado. A validação de professor exige e-mail confirmado; o endereço de exemplo não concede acesso a um usuário real.
+
+## Cadastro atualizado em 02/12/2026
+
+Campo Sexo de escolha única (Masculino, Feminino, Outros) obrigatório no novo formulário, armazenado no perfil e exibido apenas ao próprio participante/professores conforme RLS existente. Perfis antigos mantêm sexo nulo. Tempo de graduação oferece Ainda graduando, Até 5 anos, Entre 6 e 10 anos, De 11 a 20 anos, 21 anos ou mais; o código legado none continua válido e exibido como Não tem, sem reclassificação automática. A API aceita ausência de sexo para compatibilidade com o frontend anteriormente publicado, mas valida valores fornecidos. Migração occ_registration_sex_graduation aplicada e função occ-account versão 4 ativa. Interface e traduções atualizadas localmente, ainda sem republicação do frontend. Validação: 58 testes e TypeScript aprovados.
+
+Publicação concluída em 02/12/2026: versão atual disponível em https://challengecce.vercel.app, com 113 fotografias, partidas de 20 questões e os novos campos do cadastro. Acervo ampliado habilitado no banco para participantes conectados; fotografias preservadas fora do GitHub. Registros anteriores de pendência de publicação acima são históricos.
+
+Atualização publicada em 02/12/2026: cadastro com Região (Brasil, América Latina excetuando Brasil, América do Norte, Ásia, Oceania). Filtros de desempenho por participante, formação, tempo de graduação, sexo e região combinados; sexo/região incluem Não informado. Migração occ_participant_region aplicada e serviço occ-account v5 ativo. Cadastros antigos preservam região nula. Validação: 62 testes, TypeScript, build remoto e verificação de produção aprovados.

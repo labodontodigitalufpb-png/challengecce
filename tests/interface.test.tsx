@@ -19,7 +19,7 @@ describe('Etapa 1 — interface educacional', () => {
   await user.click(within(screen.getByRole('navigation')).getByRole('button',{name:'Aprender os padrões'}));
   expect(screen.getAllByRole('article')).toHaveLength(9);
   const availableCategories=new Set(atlasImages.filter(image=>localImagePaths.has(image.src)).map(image=>image.categoryId));
-  expect(within(screen.getByRole('main')).queryAllByRole('img')).toHaveLength(availableCategories.size);
+  expect(within(screen.getByRole('main')).queryAllByRole('img')).toHaveLength(availableCategories.size+(localImagePaths.size?1:0));
   expect(screen.queryAllByText('Exemplo clínico ainda não disponível')).toHaveLength(9-availableCategories.size);
   await user.click(screen.getByRole('button',{name:'Atípicos'}));
   expect(screen.getAllByRole('article')).toHaveLength(7);
